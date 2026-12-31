@@ -21,10 +21,8 @@ jobs:
               raw.append(0)
               for x in range(W):
                   r,g,b=11,20,36
-                  # gold rounded-square border
                   if 140<x<884 and 140<y<884 and (x<168 or x>856 or y<168 or y>856):
                       r,g,b=245,179,1
-                  # gold play triangle
                   if 400<x<700 and abs(y-512)<(700-x)*0.62:
                       r,g,b=245,179,1
                   raw+=bytes((r,g,b,255))
