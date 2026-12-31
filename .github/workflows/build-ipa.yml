@@ -1,0 +1,73 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate app icon
+        run: |
+          python3 - <<'EOF'
+          import zlib, struct
+          W=H=1024
+          raw=bytearray()
+          for y in range(H):
+              raw.append(0)
+              for x in range(W):
+                  r,g,b=11,20,36
+                  # gold rounded-square border
+                  if 140<x<884 and 140<y<884 and (x<168 or x>856 or y<168 or y>856):
+                      r,g,b=245,179,1
+                  # gold play triangle
+                  if 400<x<700 and abs(y-512)<(700-x)*0.62:
+                      r,g,b=245,179,1
+                  raw+=bytes((r,g,b,255))
+          def chunk(t,d):
+              c=struct.pack(">I",len(d))+t+d
+              return c+struct.pack(">I",zlib.crc32(t+d)&0xffffffff)
+          png=b"\x89PNG\r\n\x1a\n"
+          png+=chunk(b"IHDR",struct.pack(">IIBBBBB",W,H,8,6,0,0,0))
+          png+=chunk(b"IDAT",zlib.compress(bytes(raw),6))
+          png+=chunk(b"IEND",b"")
+          open("YingCun/Assets.xcassets/AppIcon.appiconset/icon-1024.png","wb").write(png)
+          EOF
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (no code signing)
+        run: |
+          xcodebuild \
+            -project YingCun.xcodeproj \
+            -scheme YingCun \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App: $APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r YingCun-unsigned.ipa Payload
+          ls -lh YingCun-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YingCun-unsigned-ipa
+          path: YingCun-unsigned.ipa
