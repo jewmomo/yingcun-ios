@@ -1,0 +1,34 @@
+name: YingCun
+options:
+  bundleIdPrefix: com.yingcun
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  YingCun:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: YingCun
+    info:
+      path: YingCun/Info.plist
+      properties:
+        CFBundleDisplayName: 影存
+        UILaunchStoryboardName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIBackgroundModes:
+          - audio
+          - fetch
+        NSFaceIDUsageDescription: 用 Face ID 解鎖檔案庫
+        NSPhotoLibraryUsageDescription: 匯入與儲存影片圖片
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yingcun.app
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
